@@ -1,4 +1,7 @@
 
+from pathlib import Path
+
+import joblib
 import pandas as pd
 from pandas import read_csv
 
@@ -7,11 +10,17 @@ from sklearn.metrics import accuracy_score, confusion_matrix, classification_rep
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import train_test_split
 
+# Paths are resolved relative to this script, so the script works from any
+# current working directory and on any machine.
+BASE_DIR = Path(__file__).resolve().parent
+DATA_PATH = BASE_DIR / "eksu_course_risk_dataset.csv"
+MODEL_PATH = BASE_DIR / "eksu_risk_model.joblib"
+
 # ==========================
 # LOAD DATA
 # ==========================
 
-data = read_csv('/storage/emulated/0/eksu_course_risk_dataset.csv')
+data = read_csv(DATA_PATH)
 
 print(data.head())
 print(data.info())
@@ -93,3 +102,10 @@ feature_importance = pd.DataFrame({
 }).sort_values(by="importance", ascending=False)
 
 print("\nFeature Importance:\n", feature_importance)
+
+# ==========================
+# SAVE MODEL
+# ==========================
+
+joblib.dump(pipeline, MODEL_PATH)
+print(f"\nSaved trained model to {MODEL_PATH}")
